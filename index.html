@@ -55,6 +55,17 @@ button{border:0;border-radius:10px;padding:11px 14px;font:650 14px inherit;curso
 <section class="card">
  <div class="rowhead"><h2>3. Equipo de trabajo</h2><button type="button" class="secondary" id="addPerson" onclick="addPerson()">＋ Agregar persona</button></div>
  <p class="sub">Garzón y runner = 1 punto · Barra = 0,6 puntos. Puedes ajustar los puntos si hace falta.</p>
+ <div class="quick-team">
+  <h3 style="font-size:14px;margin:0 0 8px">Carga rápida de equipo</h3>
+  <p class="note" style="margin:0 0 10px">Indica cuántas personas de cada cargo participaron y crea todas sus fichas de una sola vez.</p>
+  <div class="grid">
+   <div class="field"><label for="countGarzon">Garzones</label><input id="countGarzon" type="number" min="0" max="50" step="1" value="6" inputmode="numeric"></div>
+   <div class="field"><label for="countRunner">Runners</label><input id="countRunner" type="number" min="0" max="50" step="1" value="2" inputmode="numeric"></div>
+   <div class="field"><label for="countBarra">Barra</label><input id="countBarra" type="number" min="0" max="50" step="1" value="2" inputmode="numeric"></div>
+   <div class="field" style="display:flex;align-items:end"><button type="button" class="primary" id="createTeam" style="width:100%">Crear equipo</button></div>
+  </div>
+  <p class="note" id="teamStatus" aria-live="polite"></p>
+ </div>
  <div id="people"></div>
 </section>
 <section class="card">
@@ -86,6 +97,29 @@ let tips = [{label:'Propina',amount:''}], people=[];
 let nextPersonId=1, nextTipId=1;
 function addTip(label='',amount=''){tips.push({id:nextTipId++,label:label||'Propina',amount});renderTips();calculate()}
 function addPerson(name='',role='Garzón'){people.push({id:nextPersonId++,name,role,points:role==='Barra'?'0.6':'1',shift:'AM',entry:'',exit:''});renderPeople();calculate()}
+function createTeam(){
+ const counts=[
+  {id:'countGarzon',role:'Garzón'},
+  {id:'countRunner',role:'Runner'},
+  {id:'countBarra',role:'Barra'}
+ ];
+ let added=0;
+ for(const item of counts){
+  const raw=$(item.id).value;
+  const count=Math.max(0,Math.min(50,Math.floor(Number(raw)||0)));
+  for(let i=0;i<count;i++){
+   people.push({id:nextPersonId++,name:'',role:item.role,points:item.role==='Barra'?'0.6':'1',shift:'AM',entry:'',exit:''});
+   added++;
+  }
+ }
+ if(added){
+  renderPeople();calculate();
+  $('teamStatus').textContent=`Se crearon ${added} fichas nuevas. Completa nombres y horarios abajo.`;
+  counts.forEach(x=>$(x.id).value='0');
+ }else{
+  $('teamStatus').textContent='Ingresa al menos una persona para crear el equipo.';
+ }
+}
 function renderTips(){
  const box=$('tips');box.innerHTML='';
  tips.forEach((t,i)=>{
@@ -181,6 +215,7 @@ function buildText(){
 // Respaldo con eventos directos; los botones también tienen onclick para móviles.
 $('addTip').addEventListener('click',()=>addTip('Propina',''));
 $('addPerson').addEventListener('click',()=>addPerson());
+$('createTeam').addEventListener('click',createTeam);
 $('date').addEventListener('change',calculate);
 $('copy').addEventListener('click',async()=>{
  const txt=buildText();try{await navigator.clipboard.writeText(txt);$('status').textContent='Resumen copiado. Ya puedes pegarlo en WhatsApp, Excel o un documento.'}
@@ -190,7 +225,7 @@ $('download').addEventListener('click',()=>{
  const blob=new Blob(['\ufeff'+buildText()],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download=`propinas_${$('date').value||'jornada'}.txt`;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);$('status').textContent='Archivo TXT preparado para descargar.';
 });
-renderTips();addPerson();addPerson();addPerson('','Barra');
+renderTips();renderPeople();calculate();
 $('runtimeStatus').textContent='Funciones activas · Puedes agregar personas y montos.';
 </script>
 </body>
