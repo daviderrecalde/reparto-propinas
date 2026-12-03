@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111827"><title>Reparto de Propinas</title>
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#172033;--muted:#667085;--line:#e5e9f0;--red:#b42318;--green:#137a52}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}header{background:#111827;color:#fff;padding:20px 16px}header h1{font-size:22px;margin:0}header p{margin:4px 0 0;color:#cbd5e1;font-size:13px}main{max-width:850px;margin:auto;padding:14px 12px 36px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:12px}h2{font-size:17px;margin:0 0 10px}.sub,.note{font-size:12px;color:var(--muted)}.sub{margin:-5px 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.field{min-width:0}label{display:block;font-size:12px;font-weight:650;color:#475467;margin-bottom:5px}input,select{width:100%;min-width:0;border:1px solid #d0d5dd;border-radius:9px;padding:11px 9px;font:inherit;background:#fff;color:var(--ink)}button{border:0;border-radius:10px;padding:11px 13px;font:600 14px inherit;cursor:pointer}.primary{background:var(--red);color:white}.secondary{background:#eef1f5;color:#344054}.tabs{display:flex;gap:8px;margin-bottom:12px}.tabs button{flex:1}.tabs button.active{background:#111827;color:white}.hidden{display:none!important}.metric{background:#f8fafc;border-radius:10px;padding:11px}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{font-size:18px;display:block;margin-top:3px}.metric.red{background:#fff1f0}.metric.red strong{color:var(--red)}.summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.personline{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:9px 2px;font-size:14px}.personline strong{white-space:nowrap}.personcard{border:1px solid var(--line);border-radius:10px;padding:11px;margin:9px 0}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions button{width:100%}.status{font-size:12px;color:var(--green);min-height:18px;margin-top:8px}.mutedbox{background:#f8fafc;border-radius:9px;padding:10px;color:var(--muted);font-size:12px}.full{grid-column:1/-1}.toggleline{display:flex;align-items:center;gap:8px}.toggleline input{width:auto}.exceptionbox{border:1px solid #f3c6c2;background:#fffafa;border-radius:11px;padding:12px;margin-top:12px}@media(min-width:600px){.summary{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:380px){.grid3{gap:5px}.card{padding:12px}}
+</style></head><body>
+<header><h1>Reparto de Propinas</h1><p>Pozo único de jornada · Cálculo rápido o detalle completo</p></header>
+<main>
+<section class="card"><h2>1. Jornada y propinas</h2><div class="grid"><div class="field"><label for="date">Fecha</label><input id="date" type="date"></div><div class="field"><label for="tipAmount">Total de propinas ($)</label><input id="tipAmount" type="number" min="0" step="1" inputmode="numeric" placeholder="Ej. 180000"></div></div><p class="note">Se ingresa el total de propinas de toda la jornada. Cocina recibe el 10% y el 90% restante se distribuye en un solo pozo entre AM y PM.</p></section>
+<div class="tabs"><button id="liteTab" class="active" type="button">Versión Lite</button><button id="fullTab" class="secondary" type="button">Versión completa</button></div>
+<section id="liteMode">
+ <section class="card"><h2>2. Cantidad de personas</h2><p class="sub">Ingresa cuántas personas participaron en toda la jornada. No necesitas escribir sus nombres.</p>
+ <div class="grid">
+ <div class="field"><label for="liteGarzon">Garzones (1 punto)</label><input id="liteGarzon" type="number" min="0" max="60" value="6"></div>
+ <div class="field"><label for="liteRunner">Runners (1 punto)</label><input id="liteRunner" type="number" min="0" max="60" value="2"></div>
+ <div class="field"><label for="liteBarra">Barra (0,6 puntos)</label><input id="liteBarra" type="number" min="0" max="60" value="2"></div>
+ <div class="field"><label for="liteNuevo">Nuevo empleado (0,75 puntos)</label><input id="liteNuevo" type="number" min="0" max="60" value="0"></div></div>
+ <div class="exceptionbox"><div class="toggleline"><input id="hasException" type="checkbox"><label for="hasException" style="margin:0">Hubo una persona que llegó tarde o se retiró antes</label></div><div id="exceptionFields" class="grid hidden" style="margin-top:12px">
+ <div class="field"><label for="exRole">Cargo</label><select id="exRole"><option value="Garzón">Garzón</option><option value="Runner">Runner</option><option value="Barra">Barra</option><option value="Nuevo empleado">Nuevo empleado</option></select></div>
+ <div class="field"><label for="exNumber">Número de persona</label><input id="exNumber" type="number" min="1" value="1"></div>
+ <div class="field"><label for="exShift">Turno</label><select id="exShift"><option value="AM">AM · 10:30–18:00</option><option value="PM">PM · 16:30–00:00</option></select></div>
+ <div class="field"><label for="exType">Situación</label><select id="exType"><option value="late">Llegó tarde</option><option value="early">Se fue temprano</option></select></div>
+ <div class="field"><label for="exTime">Hora real</label><input id="exTime" type="time"></div>
+ <div class="field"><label>Horario normal</label><input id="exNormal" value="Se calcula según el turno" disabled></div>
+ </div><p class="note">Solo se ajusta una persona. Los demás se consideran de turno completo. Si no hubo excepción, deja esta casilla desmarcada.</p></div>
+ </section>
+ <section class="card"><h2>3. Resultado Lite</h2><div class="summary"><div class="metric"><span>Total de propinas</span><strong id="lGross">$0</strong></div><div class="metric"><span>Cocina (10%)</span><strong id="lKitchen">$0</strong></div><div class="metric red"><span>Pozo del equipo (90%)</span><strong id="lPool">$0</strong></div><div class="metric"><span>Puntos efectivos</span><strong id="lPoints">0</strong></div></div><p class="note" id="lRate">Valor por punto: $0</p><div id="liteBreakdown"></div></section>
+ <section class="card"><h2>4. Exportar versión Lite</h2><div class="actions"><button id="copyLite" class="primary" type="button">Copiar resumen TXT</button><button id="downloadLite" class="secondary" type="button">Descargar TXT</button></div><p id="liteStatus" class="status" aria-live="polite"></p></section>
+</section>
+<section id="fullMode" class="hidden">
+ <section class="card"><h2>2. Equipo con nombres y horarios</h2><p class="sub">Agrega solo a quienes participaron. Si no completas horarios, se considera turno completo.</p>
+ <div class="grid"><div class="field"><label for="fullRole">Cargo</label><select id="fullRole"><option>Garzón</option><option>Runner</option><option>Barra</option><option>Nuevo empleado</option></select></div><div class="field"><label for="fullShift">Turno de referencia</label><select id="fullShift"><option value="AM">AM · 10:30–18:00</option><option value="PM">PM · 16:30–00:00</option></select></div></div>
+ <button id="addFullPerson" type="button" class="secondary" style="margin-top:10px">＋ Agregar persona</button><div id="fullPeople"></div></section>
+ <section class="card"><h2>3. Resultado completo</h2><div class="summary"><div class="metric"><span>Total de propinas</span><strong id="fGross">$0</strong></div><div class="metric"><span>Cocina (10%)</span><strong id="fKitchen">$0</strong></div><div class="metric red"><span>Pozo del equipo (90%)</span><strong id="fPool">$0</strong></div><div class="metric"><span>Puntos efectivos</span><strong id="fPoints">0</strong></div></div><p class="note" id="fRate">Valor por punto: $0</p><div id="fullBreakdown"></div></section>
+ <section class="card"><h2>4. Exportar versión completa</h2><div class="actions"><button id="copyFull" class="primary" type="button">Copiar detalle TXT</button><button id="downloadFull" class="secondary" type="button">Descargar TXT</button></div><p id="fullStatus" class="status" aria-live="polite"></p></section>
+</section>
+<p class="note">Cargos y puntajes: Garzón 1 · Runner 1 · Barra 0,6 · Nuevo empleado 0,75. Cajero y Anfitrión no participan. Los importes se redondean para que el total entregado al equipo coincida exactamente con el 90% del pozo.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id), money=n=>new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(Math.round(n||0));
+const now=new Date();$('date').value=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+let fullPeople=[],pid=1;
+const roles={'Garzón':1,'Runner':1,'Barra':.6,'Nuevo empleado':.75};
+function shiftBounds(s){return s==='PM'?{start:990,end:1440}:{start:630,end:1080}}
+function parseTime(v){if(!v)return null;let [h,m]=v.split(':').map(Number);return h*60+m}
+function fraction(shift,type,time){
+ if(!time)return 1;const b=shiftBounds(shift),t=parseTime(time);
+ if(shift==='PM'&&t<b.start)t+=1440;
+ const worked=type==='late'?Math.max(0,b.end-Math.max(t,b.start)):Math.max(0,Math.min(t,b.end)-b.start);
+ return Math.max(0,Math.min(1,worked/(b.end-b.start)));
+}
+function counts(){return {'Garzón':Math.max(0,+$('liteGarzon').value||0),'Runner':Math.max(0,+$('liteRunner').value||0),'Barra':Math.max(0,+$('liteBarra').value||0),'Nuevo empleado':Math.max(0,+$('liteNuevo').value||0)}}
+function roundShares(items,pool){
+ const total=items.reduce((s,x)=>s+x.points,0), exact=items.map(x=>total?pool*x.points/total:0),out=exact.map(Math.floor);let rem=Math.round(pool)-out.reduce((a,b)=>a+b,0);
+ exact.map((v,i)=>({i,r:v-Math.floor(v)})).sort((a,b)=>b.r-a.r).slice(0,rem).forEach(x=>out[x.i]++);
+ return {total,amounts:out};
+}
+function liteData(){
+ const gross=Math.max(0,+$('tipAmount').value||0),kitchen=gross*.1,pool=gross-kitchen,c=counts(),items=[];
+ Object.entries(c).forEach(([role,n])=>{for(let i=1;i<=n;i++){let f=1;if($('hasException').checked&&$('exRole').value===role&&+$('exNumber').value===i)f=fraction($('exShift').value,$('exType').value,$('exTime').value);items.push({role,num:i,shift:$('hasException').checked&&$('exRole').value===role&&+$('exNumber').value===i?$('exShift').value:'Jornada completa',points:roles[role]*f,fraction:f})}});
+ const r=roundShares(items,pool);return {gross,kitchen,pool,items,total:r.total,amounts:r.amounts};
+}
+function renderLite(){
+ const r=liteData();$('lGross').textContent=money(r.gross);$('lKitchen').textContent=money(r.kitchen);$('lPool').textContent=money(r.pool);$('lPoints').textContent=r.total.toFixed(3).replace('.',',');$('lRate').textContent='Valor por punto completo: '+money(r.total?r.pool/r.total:0);
+ const box=$('liteBreakdown');box.innerHTML='';
+ if(!r.items.length){box.innerHTML='<p class="mutedbox">Ingresa la cantidad de personas para ver el reparto.</p>';return}
+ const groups={};r.items.forEach((x,i)=>{(groups[x.role]??=[]).push({...x,amount:r.amounts[i]})});
+ Object.entries(groups).forEach(([role,arr])=>{let h=document.createElement('h3');h.style.cssText='font-size:14px;margin:14px 0 4px';h.textContent=role+' · '+arr.length+' persona(s)';box.appendChild(h);arr.forEach(x=>{let d=document.createElement('div');d.className='personline';let suffix=x.fraction<1?` · ajuste ${Math.round(x.fraction*100)}%`:'';d.innerHTML=`<span>${role} ${x.num}${suffix}</span><strong>${money(x.amount)}</strong>`;box.appendChild(d)})});
+}
+function liteText(){
+ const r=liteData(),lines=['REPARTO DE PROPINAS · VERSIÓN LITE','Fecha: '+$('date').value,'Pozo único de jornada (AM + PM)','',`Total propinas: ${money(r.gross)}`,`Cocina (10%): ${money(r.kitchen)}`,`Pozo equipo (90%): ${money(r.pool)}`,`Puntos efectivos: ${r.total.toFixed(3)}`,`Valor por punto: ${money(r.total?r.pool/r.total:0)}`,'','DETALLE INDIVIDUAL:'];
+ r.items.forEach((x,i)=>lines.push(`${x.role} ${x.num} | ${x.shift} | Puntos efectivos ${x.points.toFixed(3)} | ${Math.round(x.fraction*100)}% | ${money(r.amounts[i])}`));
+ lines.push('',`Total distribuido: ${money(r.amounts.reduce((a,b)=>a+b,0))}`,'Cocina recibe 10%; el 90% se reparte según puntos efectivos.');return lines.join('\n')
+}
+function addFull(){let role=$('fullRole').value;fullPeople.push({id:pid++,name:'',role,shift:$('fullShift').value,entry:'',exit:''});renderFull()}
+function personFraction(p){
+ const b=shiftBounds(p.shift);let start=p.entry?parseTime(p.entry):b.start,end=p.exit?parseTime(p.exit):b.end;
+ if(p.shift==='PM'){if(start<b.start)start+=1440;if(end<=b.start)end+=1440}else if(end<start)end+=1440;
+ return Math.max(0,Math.min(1,(Math.min(end,b.end)-Math.max(start,b.start))/(b.end-b.start)))
+}
+function renderFull(){
+ const box=$('fullPeople');box.innerHTML='';
+ if(!fullPeople.length){box.innerHTML='<p class="mutedbox">Todavía no agregas personas.</p>';renderFullResult();return}
+ fullPeople.forEach((p,i)=>{let d=document.createElement('div');d.className='personcard';d.innerHTML=`<div class="grid"><div class="field"><label>Nombre o identificación</label><input data-i="${i}" data-k="name" value="${safe(p.name)}" placeholder="${p.role} ${i+1}"></div><div class="field"><label>Cargo</label><select data-i="${i}" data-k="role">${Object.keys(roles).map(x=>`<option ${x===p.role?'selected':''}>${x}</option>`).join('')}</select></div><div class="field"><label>Turno</label><select data-i="${i}" data-k="shift"><option value="AM" ${p.shift==='AM'?'selected':''}>AM · 10:30–18:00</option><option value="PM" ${p.shift==='PM'?'selected':''}>PM · 16:30–00:00</option></select></div><div class="field"><label>Hora de entrada (opcional)</label><input type="time" data-i="${i}" data-k="entry" value="${p.entry}"></div><div class="field"><label>Hora de salida (opcional)</label><input type="time" data-i="${i}" data-k="exit" value="${p.exit}"></div><div class="field" style="display:flex;align-items:end"><button class="secondary" data-del="${i}" type="button">Eliminar</button></div></div>`;box.appendChild(d)});
+ box.querySelectorAll('[data-i]').forEach(el=>{const update=()=>{fullPeople[+el.dataset.i][el.dataset.k]=el.value;renderFullResult()};el.addEventListener('input',update);el.addEventListener('change',update)});
+ box.querySelectorAll('[data-del]').forEach(el=>el.addEventListener('click',()=>{fullPeople.splice(+el.dataset.del,1);renderFull()}));renderFullResult()
+}
+function safe(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fullData(){
+ const gross=Math.max(0,+$('tipAmount').value||0),kitchen=gross*.1,pool=gross-kitchen,items=fullPeople.map(p=>({p,points:roles[p.role]*personFraction(p),fraction:personFraction(p)})),r=roundShares(items.map(x=>({points:x.points})),pool);return {gross,kitchen,pool,items,total:r.total,amounts:r.amounts}
+}
+function renderFullResult(){
+ const r=fullData();$('fGross').textContent=money(r.gross);$('fKitchen').textContent=money(r.kitchen);$('fPool').textContent=money(r.pool);$('fPoints').textContent=r.total.toFixed(3).replace('.',',');$('fRate').textContent='Valor por punto completo: '+money(r.total?r.pool/r.total:0);
+ const box=$('fullBreakdown');box.innerHTML='';r.items.forEach((x,i)=>{let d=document.createElement('div');d.className='personline';d.innerHTML=`<span>${safe(x.p.name||x.p.role+' '+(i+1))} · ${x.p.role} · ${x.p.shift} · ${Math.round(x.fraction*100)}%</span><strong>${money(r.amounts[i])}</strong>`;box.appendChild(d)})
+}
+function fullText(){
+ const r=fullData(),lines=['REPARTO DE PROPINAS · VERSIÓN COMPLETA','Fecha: '+$('date').value,'Pozo único de jornada (AM + PM)','',`Total propinas: ${money(r.gross)}`,`Cocina (10%): ${money(r.kitchen)}`,`Pozo equipo (90%): ${money(r.pool)}`,`Puntos efectivos: ${r.total.toFixed(3)}`,`Valor por punto: ${money(r.total?r.pool/r.total:0)}`,'','DETALLE POR PERSONA:'];
+ r.items.forEach((x,i)=>lines.push(`${x.p.name||'Sin nombre'} | ${x.p.role} | Turno ${x.p.shift} | Entrada ${x.p.entry||'inicio de turno'} | Salida ${x.p.exit||'fin de turno'} | Puntos ${x.points.toFixed(3)} | ${Math.round(x.fraction*100)}% | ${money(r.amounts[i])}`));
+ lines.push('',`Total distribuido: ${money(r.amounts.reduce((a,b)=>a+b,0))}`,'Cocina recibe 10%; el 90% se reparte según puntos efectivos y tiempo trabajado.');return lines.join('\n')
+}
+async function copyText(txt,status){try{await navigator.clipboard.writeText(txt);$(status).textContent='Copiado. Ya puedes pegarlo en otro archivo o programa.'}catch(e){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');$(status).textContent='Copiado.'}catch(_){$(status).textContent='No se pudo copiar automáticamente; usa Descargar TXT.'}t.remove()}}
+function downloadText(txt,name,status){const blob=new Blob(['\ufeff'+txt],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name+'_'+($('date').value||'jornada')+'.txt';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);$(status).textContent='TXT descargado.'}
+$('hasException').addEventListener('change',()=>{$('exceptionFields').classList.toggle('hidden',!$('hasException').checked);renderLite()});
+['tipAmount','liteGarzon','liteRunner','liteBarra','liteNuevo','exRole','exNumber','exShift','exType','exTime','date'].forEach(id=>$(id).addEventListener('input',()=>{renderLite();renderFullResult()}));
+$('liteTab').addEventListener('click',()=>{ $('liteMode').classList.remove('hidden');$('fullMode').classList.add('hidden');$('liteTab').classList.add('active');$('fullTab').classList.remove('active');$('fullTab').classList.add('secondary')});
+$('fullTab').addEventListener('click',()=>{ $('fullMode').classList.remove('hidden');$('liteMode').classList.add('hidden');$('fullTab').classList.add('active');$('liteTab').classList.remove('active');$('liteTab').classList.add('secondary')});
+$('addFullPerson').addEventListener('click',addFull);
+$('copyLite').addEventListener('click',()=>copyText(liteText(),'liteStatus'));$('downloadLite').addEventListener('click',()=>downloadText(liteText(),'propinas_lite','liteStatus'));
+$('copyFull').addEventListener('click',()=>copyText(fullText(),'fullStatus'));$('downloadFull').addEventListener('click',()=>downloadText(fullText(),'propinas_completo','fullStatus'));
+renderLite();renderFull();
+</script></body></html>
